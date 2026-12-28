@@ -1,6 +1,6 @@
 # Kiraa Real Estate website
 
-Static site: English at the root, Arabic in `ar/`. No build step is needed to host it; upload the folder as it is.
+Static site: Arabic (the default) at the root, English in `en/`. `ar/` only forwards old links. No build step is needed to host it; upload the folder as it is.
 
 - `assets/css/site.css`: colours, type and layout
 - `assets/js/site.js`: motion, menu, page transition, gallery
