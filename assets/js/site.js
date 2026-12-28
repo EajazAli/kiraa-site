@@ -475,7 +475,7 @@
     function onScroll() {
       var y = window.pageYOffset;
       hdr.classList.toggle('is-scrolled', y > 40);
-      if (wa) wa.classList.toggle('is-on', y > window.innerHeight * .6);
+      if (wa) wa.classList.toggle('is-on', y > window.innerHeight * .6 && y + window.innerHeight < root.scrollHeight - 110);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
