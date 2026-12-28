@@ -6,63 +6,65 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var ar = document.documentElement.lang === 'ar';
 
-  /* ---------- Facade: each window is a listing ---------- */
-  var fac = $('.facade');
-  if (fac) {
-    var wins = $$('.win', fac), panel = $('.panel', fac);
-    var pick = function (w) {
-      wins.forEach(function (x) { x.setAttribute('aria-pressed', x === w ? 'true' : 'false'); });
-      panel.innerHTML = $('#' + w.getAttribute('data-tpl')).innerHTML;
-    };
-    wins.forEach(function (w, i) {
-      w.addEventListener('click', function () { pick(w); });
-      w.addEventListener('keydown', function (e) {
-        var step = { ArrowRight: ar ? -1 : 1, ArrowLeft: ar ? 1 : -1 }[e.key];
-        if (!step) return;
-        e.preventDefault();
-        var n = wins[(i + step + wins.length) % wins.length]; n.focus(); pick(n);
-      });
-      w.style.setProperty('transition-delay', '0s');
-    });
-    $$('.chip', fac.parentNode).forEach(function (c, _, all) {
-      c.addEventListener('click', function () {
-        all.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-        var f = c.getAttribute('data-f'), first = null;
-        wins.forEach(function (w) {
-          var on = f === 'all' || w.getAttribute('data-offer') === f || w.getAttribute('data-status') === f;
-          w.classList.toggle('is-off', !on);
-          if (on && (!first || (first.getAttribute('data-status') !== 'available' && w.getAttribute('data-status') === 'available'))) first = w;
-        });
-        if (first) pick(first);
-      });
-    });
-  }
-
-  /* ---------- Property list filters ---------- */
-  var lots = $('.lots');
-  if (lots) {
-    var rows = $$('.lot', lots), form = $('.filters'), count = $('[data-count-out]'), empty = $('.empty');
+  /* ---------- Property list: filters, sorting, 12 at a time ---------- */
+  var list = $('.units'), form = $('.find');
+  if (list && form) {
+    var STEP = 12, shown = STEP, cards = $$('.unit', list), KEYS = ['status', 'offer', 'type', 'city', 'beds'];
+    var count = $('[data-count-out]'), empty = $('.empty'), more = $('.more'), clear = $('.bar [data-reset]');
+    var val = function (k) { return form.elements[k].value; };
+    var text = cards.map(function (c) { return c.textContent.toLowerCase(); });
     var q = new URLSearchParams(location.search);
-    ['offer', 'city', 'status'].forEach(function (k) {
+    KEYS.concat('q', 'sort').forEach(function (k) {
       var el = form.elements[k], v = q.get(k);
-      if (v && $$('option', el).some(function (o) { return o.value === v; })) el.value = v;
+      if (!v) return;
+      if (k === 'q') el.value = v;
+      else if ($$('[name="' + k + '"] option, input[name="' + k + '"]', form).some(function (o) { return o.value === v; })) el.value = v;
     });
+    var num = function (c, k) { return +c.getAttribute('data-' + k); };
     var run = function () {
-      var t = form.elements.q.value.trim().toLowerCase(), n = 0;
-      rows.forEach(function (r) {
-        var ok = ['offer', 'city', 'status'].every(function (k) { var v = form.elements[k].value; return !v || r.getAttribute('data-' + k) === v; }) &&
-          (!t || r.textContent.toLowerCase().indexOf(t) > -1);
-        r.hidden = !ok; if (ok) n++;
+      var t = val('q').trim().toLowerCase(), sort = val('sort');
+      var hit = cards.filter(function (c, i) {
+        return KEYS.every(function (k) {
+          var v = val(k); if (!v) return true;
+          if (k !== 'beds') return c.getAttribute('data-' + k) === v;
+          return v === '1' ? num(c, 'beds') === 1 : num(c, 'beds') >= +v;
+        }) && (!t || text[i].indexOf(t) > -1);
       });
-      count.textContent = n;
-      empty.hidden = n > 0;
+      if (sort) hit.sort(function (a, b) {
+        if (sort === 'area') return num(b, 'area') - num(a, 'area');
+        var x = num(a, 'price'), y = num(b, 'price');
+        if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);          /* no price: last */
+        return sort === 'low' ? x - y : y - x;
+      });
+      cards.forEach(function (c) { c.hidden = true; });
+      hit.forEach(function (c, i) { c.hidden = i >= shown; list.appendChild(c); });
+      count.textContent = hit.length;
+      empty.hidden = hit.length > 0;
+      more.hidden = hit.length <= shown;
+      clear.hidden = !t && !KEYS.some(val);
+      /* keep the address in step, so going back or sharing keeps the filters */
+      var p = new URLSearchParams();
+      KEYS.concat('q', 'sort').forEach(function (k) { if (val(k).trim()) p.set(k, val(k).trim()); });
+      try { history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (e) {}
       if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     };
-    form.addEventListener('input', run);
+    form.addEventListener('input', function () { shown = STEP; run(); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
-    $$('[data-reset]').forEach(function (b) { b.addEventListener('click', function () { form.reset(); $$('select', form).forEach(function (s) { s.selectedIndex = 0; }); run(); }); });
+    $('[data-more]').addEventListener('click', function () {
+      var first = shown; shown += STEP; run();
+      var next = $$('.unit:not([hidden]) a', list)[first]; if (next) next.focus({ preventScroll: true });
+    });
+    $$('[data-reset]').forEach(function (b) { b.addEventListener('click', function () { form.reset(); shown = STEP; run(); }); });
     run();
   }
+
+  /* ---------- Share a property ---------- */
+  var share = $('[data-share]');
+  if (share) share.addEventListener('click', function () {
+    var url = location.origin + location.pathname, was = share.textContent;
+    if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+    navigator.clipboard.writeText(url).then(function () { share.textContent = share.getAttribute('data-done'); setTimeout(function () { share.textContent = was; }, 2200); });
+  });
 
   /* ---------- Branches ---------- */
   var br = $('.br');

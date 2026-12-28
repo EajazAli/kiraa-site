@@ -572,7 +572,7 @@
     /* each gallery / certificate grid pages through its own set */
     all.forEach(function (it) {
       it.addEventListener('click', function () {
-        var group = it.closest('.gallery, .certs');
+        var group = it.closest('.gallery, .certs, .shots');
         items = group ? $$('[data-lightbox]', group) : all;
         open(items.indexOf(it));
       });
