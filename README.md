@@ -4,7 +4,7 @@ Static site: Arabic (the default) at the root, English in `en/`. `ar/` only forw
 
 - `assets/css/site.css`: colours, type and layout
 - `assets/js/site.js`: motion, menu, page transition, gallery
-- `assets/js/property.js`: property filters and sorting, share button, branch filter, enquiry form
+- `assets/js/property.js`: window facade, property filters and sorting, share button, branch filter, enquiry form
 - Listings: 59 properties in `assets/img/units/` (photos) and one `property-<id>.html` page each, copied from kiraaa.net on 28 December 2026. To stay current they need a feed from Kiraa's own system.
 - The enquiry form opens WhatsApp or email. It does not post to a server.
 - Canonical links, hreflang and the sitemap use https://kiraaa.net/. Change them if the site goes live on another address.

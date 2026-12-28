@@ -60,7 +60,7 @@
   function scrollToTarget(target, immediate) {
     var el = typeof target === 'string' ? $(target) : target;
     if (!el && target !== 0) return;
-    if (lenis) lenis.scrollTo(target === 0 ? 0 : el, { offset: target === 0 ? 0 : -90, duration: 1.6, immediate: !!immediate });
+    if (lenis) lenis.scrollTo(target === 0 ? 0 : el, { offset: 0, duration: 1.6, immediate: !!immediate });
     else (target === 0 ? window.scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth' }));
   }
 
@@ -463,18 +463,24 @@
       if (!sec) return;
       ScrollTrigger.create({
         trigger: sec, start: 'top 45%', end: 'bottom 45%',
-        onToggle: function (self) { if (self.isActive) links.forEach(function (l) { l.classList.toggle('is-on', l === a); }); }
+        onToggle: function (self) {
+          if (!self.isActive) return;
+          links.forEach(function (l) { l.classList.toggle('is-on', l === a); });
+          var nav = a.parentNode; /* phones: keep the current service in sight in the scrolling row */
+          if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        }
       });
     });
   }
 
   /* ---------- Header ---------- */
   function initHeader() {
-    var hdr = $('.hdr'), wa = $('.wa');
+    var hdr = $('.hdr'), wa = $('.wa'), late = $('.dock--late');
     if (!hdr) return;
     function onScroll() {
       var y = window.pageYOffset;
       hdr.classList.toggle('is-scrolled', y > 40);
+      if (late) late.classList.toggle('is-on', y > window.innerHeight * .5);
       if (wa) wa.classList.toggle('is-on', y > window.innerHeight * .6 && y + window.innerHeight < root.scrollHeight - 110);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -581,6 +587,12 @@
     $('[data-lb-prev]', lb).addEventListener('click', function () { show(i - 1); });
     $('[data-lb-next]', lb).addEventListener('click', function () { show(i + 1); });
     lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lightbox__stage')) close(); });
+    var tx = 0, ty = 0, rtl = root.dir === 'rtl';
+    lb.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (items.length > 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.6) show(i + ((dx < 0) !== rtl ? 1 : -1));
+    }, { passive: true });
     document.addEventListener('keydown', function (e) {
       if (!lb.classList.contains('is-open')) return;
       if (e.key === 'Escape') close();
