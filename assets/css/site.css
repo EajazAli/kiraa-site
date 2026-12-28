@@ -439,6 +439,20 @@ html[lang="ar"] .h2 { line-height: 1.6; }
 @media (max-width: 700px) { .filters { grid-template-columns: 1fr 1fr; } .seg span { padding-inline: 15px; font-size: 14.5px; } }
 @media (max-width: 600px) { .units { grid-template-columns: minmax(0, 1fr); } .units--3 .unit:nth-child(3) { display: flex; } .one__txt ul:not(.feats) { columns: 1; } }
 
+/* Desktop: building and panel share the same top and bottom edge and stand on one pavement line.
+   The photo and the windows take up the slack, so the height never changes between homes. */
+.facade__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; margin-bottom: 52px; } .facade__bar .chips, .facade__bar .key { margin: 0; }
+@media (min-width: 981px) {
+  .dusk .head, .facade { grid-template-columns: minmax(0, 2.05fr) minmax(360px, 1fr); column-gap: clamp(36px, 4vw, 76px); }
+  .dusk .head { margin-bottom: clamp(30px, 3vw, 48px); } .dusk .head > div { justify-self: start; } .facade__top { margin-top: 18px; }
+  .facade { align-items: stretch; min-height: clamp(540px, calc(100vh - 275px), 700px); } .facade__b, .facade__s { display: flex; flex-direction: column; min-width: 0; } .facade__all { display: none; }
+  .bldg { flex: 1; display: flex; flex-direction: column; margin-inline-start: 14px; } .wins { flex: 1; grid-auto-rows: 1fr; } .win { aspect-ratio: auto; min-height: 130px; }
+  .ground { margin-top: clamp(30px, 2.8vw, 48px); } .ground span { height: clamp(48px, 4.4vw, 82px); } .ground span:nth-child(3) { height: clamp(70px, 6.2vw, 116px); }
+  .panel { flex: 1; display: flex; flex-direction: column; margin-top: -20px; border-radius: var(--r) var(--r) 0 0; } .panel__in { flex: 1; display: flex; flex-direction: column; } .panel__pic { flex: 1 1 190px; aspect-ratio: auto; } .panel__pic img { position: absolute; inset: 0; }
+  .dusk::after { content: ""; display: block; height: clamp(26px, 2.4vw, 42px); background: #0a2a30; border-top: 5px solid #b39360; }
+}
+@media (max-width: 980px) { .facade__top { display: none; } .panel__pic { aspect-ratio: 16 / 7; } }
+
 /* ---------- Filter sheet, bottom bar and phone layout ---------- */
 .sheet { display: contents; } .sheet__top, .sheet__end, .find__open, .veil, .dock, .shots__at { display: none; }
 .back svg, .panel__go.back svg { transform: scaleX(-1); } html[dir="rtl"] .panel__go.back svg { transform: none; }
@@ -459,7 +473,7 @@ html[lang="ar"] .h2 { line-height: 1.6; }
 
   /* chips scroll sideways in one row */
   .chips, .segs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 3px var(--gutter); scrollbar-width: none; } .chips::-webkit-scrollbar, .segs::-webkit-scrollbar, .svc__nav::-webkit-scrollbar { display: none; }
-  .chip, .seg { flex: none; } .chips { margin-bottom: 14px; } .key { margin-bottom: 30px; } .chapter__body { padding-bottom: 96px; } .segs { margin-bottom: 14px; }
+  .chip, .seg { flex: none; } .chips { margin-bottom: 14px; } .facade__bar { display: block; margin-bottom: 30px; } .facade__bar .chips { margin: 0 calc(var(--gutter) * -1) 14px; } .chapter__body { padding-bottom: 96px; } .segs { margin-bottom: 14px; }
   .phero--plain .phero__txt { padding-bottom: 34px; }
 
   /* list: search and one filter button, the rest in the sheet */
